@@ -66,7 +66,21 @@ function updateSet(i,j,k,v){currentWorkout.exercises[i].sets[j][k]=v}
 function removeExercise(i){currentWorkout.exercises.splice(i,1);renderExerciseEditor()}
 function removeSet(i,j){currentWorkout.exercises[i].sets.splice(j,1);if(!currentWorkout.exercises[i].sets.length)currentWorkout.exercises[i].sets.push({weight:"",reps:""});renderExerciseEditor()}
 function renderExerciseEditor(){var el=document.getElementById("exerciseEditor");if(!currentWorkout.exercises.length){el.innerHTML='<div class="card empty">Noch keine Übungen. Tippe auf «Übung», um zu starten.</div>';return}el.innerHTML=currentWorkout.exercises.map(function(e,i){var sets=e.sets.map(function(s,j){return '<div class="setrow"><div class="field"><label>Satz '+(j+1)+' · Gewicht (kg)</label><input inputmode="decimal" type="number" min="0" step="0.5" placeholder="z. B. 40" value="'+esc(s.weight)+'" onchange="updateSet('+i+','+j+',\'weight\',this.value)"></div><div class="field"><label>Wiederholungen</label><input inputmode="numeric" type="number" min="0" step="1" placeholder="z. B. 12" value="'+esc(s.reps)+'" onchange="updateSet('+i+','+j+',\'reps\',this.value)"></div><button class="btn ghost" onclick="removeSet('+i+','+j+')">✕</button></div>'}).join("");return '<div class="card"><div class="row"><b>'+esc(e.name)+'</b><button class="btn ghost" onclick="removeExercise('+i+')">Entfernen</button></div>'+sets+'<button class="btn ghost" onclick="addSet('+i+')">＋ Satz hinzufügen</button></div>'}).join("")}
-function saveWorkout(id){var w=currentWorkout;w.date=document.getElementById("wDate").value;w.name=document.getElementById("wName").value.trim()||"Gym-Training";if(!w.date){toast("Bitte Datum auswählen");return}if(!w.exercises.length){toast("Bitte mindestens eine Übung hinzufügen");return}if(w.exercises.some(function(e){return e.sets.some(function(s){return s.weight===""||s.reps===""})})})){toast("Bitte Gewicht und Wiederholungen ausfüllen");return}w.exercises.forEach(function(e){if(e.name)rememberExercise(e.name)});var idx=data.workouts.findIndex(function(x){return x.id===id});if(idx>=0)data.workouts[idx]=w;else data.workouts.push(w);selectedDate=w.date;var dt=parse(w.date);monthCursor=new Date(dt.getFullYear(),dt.getMonth(),1);save();closeModal();showView("calendar");toast("Training gespeichert ✓")}
+function saveWorkout(id){
+ var w=currentWorkout;
+ w.date=document.getElementById("wDate").value;
+ w.name=document.getElementById("wName").value.trim()||"Gym-Training";
+ if(!w.date){toast("Bitte Datum auswählen");return}
+ if(!w.exercises.length){toast("Bitte mindestens eine Übung hinzufügen");return}
+ if(w.exercises.some(e=>e.sets.some(s=>s.weight===""||s.reps===""))){toast("Bitte Gewicht und Wiederholungen ausfüllen");return}
+ w.exercises.forEach(e=>{if(e.name)rememberExercise(e.name)});
+ var idx=data.workouts.findIndex(x=>x.id===id);
+ if(idx>=0)data.workouts[idx]=w;else data.workouts.push(w);
+ selectedDate=w.date;
+ var dt=parse(w.date);
+ monthCursor=new Date(dt.getFullYear(),dt.getMonth(),1);
+ save();closeModal();showView("calendar");toast("Training gespeichert ✓")
+}
 function editWorkout(id){var w=data.workouts.find(function(x){return x.id===id});if(w)openWorkout(w.date,w)}
 function deleteCurrent(id){if(!confirm("Dieses Training wirklich löschen?"))return;data.workouts=data.workouts.filter(function(w){return w.id!==id});save();closeModal();toast("Training gelöscht")}
 function closeModal(){document.getElementById("modalRoot").innerHTML="";currentWorkout=null}
