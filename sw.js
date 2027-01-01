@@ -1,1 +1,5 @@
-Y29uc3QgQ0FDSEU9J2d5bWxvZy1jYWNoZS12MSc7Y29uc3QgRklMRVM9WycuLycsJy4vaW5kZXguaHRtbCcsJy4vbWFuaWZlc3Qud2VibWFuaWZlc3QnLCcuL2ljb24uc3ZnJ107c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJyxlPT5lLndhaXRVbnRpbihjYWNoZXMub3BlbihDQUNIRSkudGhlbihjPT5jLmFkZEFsbChGSUxFUykpKSk7c2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsZT0+ZS53YWl0VW50aWwoY2FjaGVzLmtleXMoKS50aGVuKGtleXM9PlByb21pc2UuYWxsKGtleXMuZmlsdGVyKGs9PmshPT1DQUNIRSkubWFwKGs9PmNhY2hlcy5kZWxldGUoaykpKSkpKTtzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJyxlPT5lLnJlc3BvbmRXaXRoKGNhY2hlcy5tYXRjaChlLnJlcXVlc3QpLnRoZW4ocj0+cnx8ZmV0Y2goZS5yZXF1ZXN0KSkpKTsK
+const CACHE="gymlog-cache-v2";
+const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
+self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
+self.addEventListener("fetch",event=>event.respondWith(caches.match(event.request).then(response=>response||fetch(event.request))));
